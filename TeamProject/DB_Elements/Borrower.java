@@ -7,7 +7,7 @@ import java.util.* ;
  * @author (2025320018 진시원)
  * @version (2026.11.16)
  */
-public class Borrower extends Element
+public class Borrower extends Element implements Comparable<Borrower>
 {
     private String name;
     private String borrowerID;
@@ -118,6 +118,6 @@ public class Borrower extends Element
      */
     public int compareTo(Borrower borrower)
     {
-        return borrowerID.compareTo(borrower.getID());
+        return this.borrowerID.compareTo(borrower.getID());
     }
 }

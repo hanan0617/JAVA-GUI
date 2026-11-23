@@ -73,10 +73,6 @@ public class NewLibMS
             boolean onLoan = book.isOnLoan() ; 
 
             if (onLoan == false) {
-                System.out.println("대출 불가 : 책이 이미 대출중입니다.") ; 
-            }
-
-            if(onLoan==true) {
                 System.out.println("[확인] 책이 대출중이 아님") ; 
 
                 // 이용자의 대출 가능 여부 확인
@@ -99,7 +95,11 @@ public class NewLibMS
                     loanDB.saveLoan(loan) ; 
 
                     System.out.println("대출이 성공적으로 완료되었습니다 ! ") ; 
-                }
+                } 
+            }
+
+            if(onLoan==true) {
+                System.out.println("대출 불가 : 책이 이미 대출중입니다.") ;
             }
         }
     }

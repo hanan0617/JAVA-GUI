@@ -6,7 +6,7 @@ package TeamProject.DB_Elements;
  * @author (2025320018 진시원)
  * @version (2026.11.04)
  */
-public class Book extends Element
+public class Book extends Element implements Comparable<Book>
 {
     private String title;
     private String author;
@@ -112,6 +112,6 @@ public class Book extends Element
      */
     public int compareTo(Book book)
     {
-        return bookID.compareTo(book.getID());
+        return this.bookID.compareTo(book.getID());
     }
 }
