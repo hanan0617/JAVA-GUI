@@ -7,7 +7,7 @@ import java.util.*;
  * 보관하는 DB를 만드는 클래스
  *
  * @author (2025320018 진시원)
- * @version (2026.11.18)
+ * @version (2026.11.23)
  */
 public class LibDB<E extends Element>
 {
@@ -31,9 +31,11 @@ public class LibDB<E extends Element>
     {
         for (E element : db){
             if(element.getID().equals(ID)){
+                System.out.println("검색에 성공했습니다.");
                 return element;
             }
         }
+        System.out.println("존재하지 않는 아이디입니다.");
         return null;
     }
 
@@ -46,6 +48,7 @@ public class LibDB<E extends Element>
     {
         if (element != null){
             db.add(element);
+            System.out.println(element + " 성공적으로 등록했습니다.") ;
         }
         else{
             System.out.println("해당 객체는 존재하지 않습니다.");

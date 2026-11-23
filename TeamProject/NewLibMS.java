@@ -8,14 +8,14 @@ import java.time.* ;
  * 제공하는 도서관 관리 시스템의 클래스 .  
  *
  * @author (2025957072 강서윤, 2025320018 진시원)
- * @version (2026-11-04)
+ * @version (2026-11-23)
  */
 public class NewLibMS
 {
     private String libraryName ;
-    private BorrowerDB borrowerDB ; 
+    private LibDB<Borrower> borrowerDB ; 
     private LoanDB loanDB ; 
-    private BookDB bookDB ; 
+    private LibDB<Book> bookDB ; 
     private ReturnDB returnDB ; 
 
     /**
@@ -25,9 +25,9 @@ public class NewLibMS
     public NewLibMS()
     {
         this.libraryName = "New Library" ;  
-        this.borrowerDB = new BorrowerDB() ;
+        this.borrowerDB = new LibDB() ;
         this.loanDB = new LoanDB() ;
-        this.bookDB =new BookDB() ;
+        this.bookDB =new LibDB<Book>() ;
         this.returnDB = new ReturnDB() ; 
     }
 
@@ -39,9 +39,9 @@ public class NewLibMS
     public NewLibMS(String libraryName)
     {
         this.libraryName = libraryName ; 
-        this.borrowerDB = new BorrowerDB() ;
+        this.borrowerDB = new LibDB<Borrower>() ;
         this.loanDB = new LoanDB() ;
-        this.bookDB =new BookDB() ;
+        this.bookDB =new LibDB<Book>() ;
         this.returnDB = new ReturnDB() ;
     }
 
@@ -55,8 +55,8 @@ public class NewLibMS
     public void borrowBook(String borrowerID , String bookID)
     {
         // 이용자, 책이 시스템에 존재하는지 찾기 
-        Borrower borrower = borrowerDB.findBorrower(borrowerID) ; 
-        Book book = bookDB.findBook(bookID) ;
+        Borrower borrower = borrowerDB.findElement(borrowerID) ; 
+        Book book = bookDB.findElement(bookID) ;
 
         if (borrower == null) {
             System.out.println("등록되지 않은 이용자입니다. 대출이 불가능합니다. ") ;         
@@ -112,15 +112,16 @@ public class NewLibMS
      */
     public void registerBook(String title , String author, String bookID)
     {
-        Book registeredBook = bookDB.findBook(bookID) ;   // 향후 getID() 추가 예정 
+        Book registeredBook = bookDB.findElement(bookID) ;   // 향후 getID() 추가 예정 
 
         if (registeredBook != null) { // 이미 등록된 책일 경우 
             System.out.println("이미 등록된 책이어서 신규 등록이 불가합니다") ;   //  seq dgm과 동일하게 작성
         }
-
-        Book book = new Book(title,author,bookID) ; 
-        bookDB.saveBook(book) ;   // 책DB에 저장 
-        System.out.println("신규 책 등록이 완료됨 !") ;  
+        else{
+            Book book = new Book(title,author,bookID) ; 
+            bookDB.saveElement(book) ;   // 책DB에 저장 
+            System.out.println("신규 책 등록이 완료됨 !") ; 
+        }
     }
 
     /**
@@ -131,15 +132,16 @@ public class NewLibMS
      */
     public void registerBorrower(String name, String borrowerID) 
     {
-        Borrower registeredBorrower = borrowerDB.findBorrower(borrowerID) ;  // 향후 getID() 추가 예정 
+        Borrower registeredBorrower = borrowerDB.findElement(borrowerID) ;  // 향후 getID() 추가 예정 
 
         if (registeredBorrower != null) { // 이미 등록된 이용자일 경우 오류 메시지 
             System.out.println("이미 등록된 이용자여서 신규 등록이 불가합니다") ;  // seq dgm과 동일하게 작성
         }
-
-        System.out.println("신규 이용자 등록이 가능합니다 ! "); 
-        Borrower borrower = new Borrower(name, borrowerID) ; 
-        borrowerDB.saveBorrower(borrower) ; 
+        else{
+            System.out.println("신규 이용자 등록이 가능합니다 ! "); 
+            Borrower borrower = new Borrower(name, borrowerID) ; 
+            borrowerDB.saveElement(borrower) ;
+        }
     }
 
     /**
@@ -149,7 +151,7 @@ public class NewLibMS
      */
     public void returnBook(String bookID)
     {
-        Book book = bookDB.findBook(bookID) ; 
+        Book book = bookDB.findElement(bookID) ; 
         
         if (book == null){
             System.out.println("등록되지 않은 책입니다. 책 반납이 불가능합니다.") ; 
