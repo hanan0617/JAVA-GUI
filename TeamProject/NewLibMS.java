@@ -4,6 +4,7 @@ import TeamProject.DataBase.*;
 import java.util.* ; 
 import java.time.* ; 
 import java.io.*;
+import java.util.StringTokenizer;
 
 /**
  * NewLibMS 클래스 : 책 대출, 신규 이용자 등록, 신규 책 등록 기능을 
@@ -144,6 +145,7 @@ public class NewLibMS
             Borrower borrower = new Borrower(name, borrowerID) ; 
             borrowerDB.saveElement(borrower) ;
         }
+
     }
 
     /**
@@ -197,11 +199,12 @@ public class NewLibMS
      * @param  y  메소드의 샘플 파라미터
      * @return    x 와 y의 합
      */
-    public void resterByFile(String folderPath)
+    public void regiterByFile(String folderPath, String fileType)
     {
         File targetFolder = new File(folderPath);
         getFileList(targetFolder);
-        selectFile();
+        String fileName = selectFile();
+        openFile(fileName, fileType);
     }
 
     /**
@@ -212,7 +215,7 @@ public class NewLibMS
      */
     public File[] getFileList(File targetFolder)
     {
-        File[] files;
+        File[] files = null;
         if(targetFolder.exists()&&targetFolder.isDirectory()){
             files = targetFolder.listFiles();
             for(File file : files){
@@ -241,10 +244,27 @@ public class NewLibMS
      * @param  y  메소드의 샘플 파라미터
      * @return    x 와 y의 합
      */
-    public void openFile(String fileName)
+    public void openFile(String fileName, String fileType)
     {
         File file = new File(fileName);
-        
+        try{
+            FileReader fileReader = new FileReader(file);
+
+            BufferedReader bufReader = new BufferedReader(fileReader);
+            String line = "";
+
+            while((line = bufReader.readLine()) != null){
+                if (checkFormat(line, fileType)==true){
+
+                }
+                else{
+                    continue;
+                }
+            }
+        }
+        catch(IOException e){
+            System.out.println("파을 등록 중 오류 발생");
+        }
     }
 
     /**
@@ -253,10 +273,51 @@ public class NewLibMS
      * @param  y  메소드의 샘플 파라미터
      * @return    x 와 y의 합
      */
-    public boolean checkFormat(String line)
+    public boolean checkFormat(String line, String fileType)
     {
-        // 여기에 코드를 작성하세요
-        return y;
+        boolean result =false;
+        int parNum = 0;
+        int idParNum = 0;
+        Object existence = null;    
+        String[] lineArray = line.split("/");
+
+        if(fileType.toLowerCase().equals("book")){
+            parNum = 3;
+            idParNum = 2;
+            existence = bookDB.findElement(lineArray[idParNum]);
+            if(parNum != lineArray.length){
+                System.out.println("등록할 수 없는 줄");
+            }
+            else if(parNum == lineArray.length && existence != null){
+                System.out.println("등록할 수 없는 줄");
+            }
+            else if(parNum == lineArray.length && existence == null){
+                result = true;
+                Book book = new Book(lineArray[0],lineArray[1],lineArray[2]);
+                bookDB.saveElement(book);
+            }
+        }
+        else if(fileType.toLowerCase().equals("borrow")){
+            parNum = 2;
+            idParNum = 1;
+            existence = borrowerDB.findElement(lineArray[idParNum]);
+            if(parNum != lineArray.length){
+                System.out.println("등록할 수 없는 줄");
+            }
+            else if(parNum == lineArray.length && existence != null){
+                System.out.println("등록할 수 없는 줄");
+            }
+            else if(parNum == lineArray.length && existence == null){
+                result = true;
+                Borrower borrower = new Borrower(lineArray[0],lineArray[1]);
+                borrowerDB.saveElement(borrower);
+            }
+        }
+        else{
+            System.out.println("잘못된 서식입니다.");
+        }
+
+        return result;
     }
 
 }
