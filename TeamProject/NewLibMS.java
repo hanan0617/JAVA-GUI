@@ -3,6 +3,8 @@ import TeamProject.DB_Elements.*;
 import TeamProject.DataBase.*;
 import java.util.* ; 
 import java.time.* ; 
+import java.io.*;
+
 /**
  * NewLibMS 클래스 : 책 대출, 신규 이용자 등록, 신규 책 등록 기능을 
  * 제공하는 도서관 관리 시스템의 클래스 .  
@@ -152,42 +154,109 @@ public class NewLibMS
     public void returnBook(String bookID)
     {
         Book book = bookDB.findElement(bookID) ; 
-        
+
         if (book == null){
             System.out.println("등록되지 않은 책입니다. 책 반납이 불가능합니다.") ; 
         } else {
             System.out.println("등록된 책입니다. 책 반납이 가능합니다.") ;
-            
+
             boolean onLoan = book.isOnLoan() ; 
-            
+
             if (onLoan == false) {
                 System.out.println("대출중인 책이 아닙니다. 책 반납이 불가능합니다.") ; 
             } else  {
                 System.out.println("대출중인 책입니다. 책 반납이 가능합니다.") ; 
-                
+
                 // 대출 객체 찾기 
                 Loan loan = book.getLoan() ; 
-                
+
                 // 이용자, 대출일 찾기 
                 Borrower borrower = loan.getBorrower() ; 
                 LocalDate loanDate = loan.getLoanDate() ; 
-                
+
                 // 반납 객체 생성 
                 ReturnObject returnObject = new ReturnObject(borrower.getID(), bookID,loanDate) ; 
-                
+
                 returnDB.saveReturnObject(returnObject) ; 
-                
-                
+
                 // 링크 끊기 (이용자, 책 --/---> 대출)
                 borrower.removeLoan(loan) ; //
                 book.removeLoan(loan) ; 
-                
+
                 // 링크 끊기 (대출 --/---> 이용자, 책)
                 loanDB.deleteLoan(loan) ; 
-                
+
                 System.out.println("[반납 완료] 반납이 성공적으로 완료되었습니다 ! ") ; 
             }
         }
+    }
+
+    /**
+     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     *
+     * @param  y  메소드의 샘플 파라미터
+     * @return    x 와 y의 합
+     */
+    public void resterByFile(String folderPath)
+    {
+        File targetFolder = new File(folderPath);
+        getFileList(targetFolder);
+        selectFile();
+    }
+
+    /**
+     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     *
+     * @param  y  메소드의 샘플 파라미터
+     * @return    x 와 y의 합
+     */
+    public File[] getFileList(File targetFolder)
+    {
+        File[] files;
+        if(targetFolder.exists()&&targetFolder.isDirectory()){
+            files = targetFolder.listFiles();
+            for(File file : files){
+                System.out.println("파일 : " + file.getName());
+            }
+        }
+        return files;
+    }
+
+    /**
+     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     *
+     * @param  y  메소드의 샘플 파라미터
+     * @return    x 와 y의 합
+     */
+    public String selectFile()
+    {
+        Scanner scan = new Scanner(System.in);
+        String fileName = scan.next();
+        return fileName;
+    }
+
+    /**
+     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     *
+     * @param  y  메소드의 샘플 파라미터
+     * @return    x 와 y의 합
+     */
+    public void openFile(String fileName)
+    {
+        File file = new File(fileName);
+        
+    }
+
+    /**
+     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     *
+     * @param  y  메소드의 샘플 파라미터
+     * @return    x 와 y의 합
+     */
+    public boolean checkFormat(String line)
+    {
+        // 여기에 코드를 작성하세요
+        return y;
     }
 
 }
