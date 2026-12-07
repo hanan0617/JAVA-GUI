@@ -54,4 +54,20 @@ public class LibDB<E extends Element>
             System.out.println("해당 객체는 존재하지 않습니다.");
         }
     }
+    /**
+     * boolean checkLine(String ID) - 아이디 번호가 있는지 확인하는 메소드
+     *
+     * @param  String ID(등록할 책의 아이디, 예시: 학번, 책의 등록번호)
+     * @return 해당 아이디가 존재하면 true, 미존재하면 false
+     */
+    public boolean checkLine(String ID)
+    {
+        for (E element : db){
+            if (element.getID().equals(ID)){
+                return true;
+            }
+        }
+        return false;
+    }
+
 }
