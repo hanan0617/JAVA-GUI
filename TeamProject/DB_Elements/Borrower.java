@@ -22,7 +22,7 @@ public class Borrower extends Element implements Comparable<Borrower>
     {
         this.name = name;
         this.borrowerID = borrowerID;
-        this.loanData = new LinkedList<Loan>() ; 
+        this.loanData = new LinkedList<Loan>(); 
         System.out.println("Borrower 객체가 생성되었습니다.");
     }
 

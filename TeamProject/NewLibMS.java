@@ -5,6 +5,8 @@ import java.util.* ;
 import java.time.* ; 
 import java.io.*;
 import java.util.StringTokenizer;
+import java.io.File;
+import java.io.UnsupportedEncodingException;
 
 /**
  * NewLibMS 클래스 : 책 대출, 신규 이용자 등록, 신규 책 등록 기능을 
@@ -20,7 +22,8 @@ public class NewLibMS
     private LoanDB loanDB ; 
     private LibDB<Book> bookDB ; 
     private ReturnDB returnDB ; 
-
+    private final Scanner fileSelecter = new Scanner(System.in);
+    
     /**
      * NewLibMS 생성자 1 : 도서관 이름을 기본으로 지정해줌. 
      * 
@@ -194,17 +197,49 @@ public class NewLibMS
     }
 
     /**
-     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     * void registerByFile(String folderPath) - 사용자가 파일을 이용해서 등록하는 
+     * 메소드
      *
-     * @param  y  메소드의 샘플 파라미터
-     * @return    x 와 y의 합
+     * @param  String folderPath(폴더의 경로)
      */
-    public void regiterByFile(String folderPath, String fileType)
+    public void registerByFile(String folderPath)
     {
-        File targetFolder = new File(folderPath);
-        getFileList(targetFolder);
-        String fileName = selectFile();
-        openFile(fileName, fileType);
+        File[] files = disPlay(folderPath);
+        if(files.length == 0){
+            System.out.println("선택하신 폴더가 비어있습니다.");
+            return ;
+        }
+
+        System.out.print("등록할 파일 번호(-1일 경우 종료) : ");
+        int fileNumber = readSelection(files.length);
+
+        if(fileNumber == -1){
+            System.out.println("파일 등록을 종료합니다.");
+            return;
+        }
+
+        File file = files[fileNumber - 1];
+
+        BufferedReader reader = openFile(file.getPath());
+
+        if(reader == null){
+            System.out.println("파일 등록 오류.");
+            return;
+        }
+
+        System.out.print("등록할 파일의 종류 번호(1 : 이용자, 2 : 책, -1 : 종료) : ");
+        int type = readSelection(2);
+        try{
+            if(type == 1) {
+                registerEliments(reader, borrowerDB, Borrower.class);
+            }
+            else if(type == 2){
+                registerEliments(reader, bookDB, Book.class);
+            }
+        }
+        catch(IOException e){
+            
+        }
     }
 
     /**
@@ -213,14 +248,14 @@ public class NewLibMS
      * @param  y  메소드의 샘플 파라미터
      * @return    x 와 y의 합
      */
-    public File[] getFileList(File targetFolder)
+    public File[] disPlay(String folderPath)
     {
-        File[] files = null;
-        if(targetFolder.exists()&&targetFolder.isDirectory()){
-            files = targetFolder.listFiles();
-            for(File file : files){
-                System.out.println("파일 : " + file.getName());
-            }
+        File folder =new File(folderPath);
+        File[] files = folder.listFiles(file -> file.isFile());
+        
+        Arrays.sort(files);
+        for (int i = 0;i < files.length;i++){
+            System.out.println((i + 1) + ". " + files[i].getName());
         }
         return files;
     }
@@ -231,39 +266,53 @@ public class NewLibMS
      * @param  y  메소드의 샘플 파라미터
      * @return    x 와 y의 합
      */
-    public String selectFile()
+    public BufferedReader openFile(String filePath)
     {
-        Scanner scan = new Scanner(System.in);
-        String fileName = scan.next();
-        return fileName;
-    }
-
-    /**
-     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
-     *
-     * @param  y  메소드의 샘플 파라미터
-     * @return    x 와 y의 합
-     */
-    public void openFile(String fileName, String fileType)
-    {
-        File file = new File(fileName);
         try{
-            FileReader fileReader = new FileReader(file);
+            return new BufferedReader(new InputStreamReader(new FileInputStream(filePath)));
+        }catch(FileNotFoundException e){
+            return null;
+        }        
+    }
 
-            BufferedReader bufReader = new BufferedReader(fileReader);
-            String line = "";
+    /**
+     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     *
+     * @param  y  메소드의 샘플 파라미터
+     * @return    x 와 y의 합
+     */
+    public <T extends Element> void registerEliments(BufferedReader reader,
+    LibDB<T> db, Class<T> type) throws IOException
+    {
+        int counts = 0;
+        int lineNumber = 0;
 
-            while((line = bufReader.readLine()) != null){
-                if (checkFormat(line, fileType)==true){
+        int expectedColumns = (type == Borrower.class) ? 2 : 3;
 
-                }
-                else{
-                    continue;
-                }
+        String line;
+        while((line = reader.readLine()) != null){
+            lineNumber++;
+            if(lineNumber  == 1 && line.startsWith("\uFEFF")){
+                line = line.substring(1);
             }
-        }
-        catch(IOException e){
-            System.out.println("파을 등록 중 오류 발생");
+            String[] columns = line.split(",",-1);
+
+            if (!isValidLine(columns, expectedColumns)){
+                System.out.println(lineNumber + "번째 줄 형식오류");
+                continue;
+            }
+
+            String id = columns[expectedColumns - 1];
+
+            if(db.checkLine(id)){
+                System.out.println(lineNumber + "번째 줄 이미 존재하는 객체입니다. (" 
+                    + id + ")");
+                continue;
+            }
+
+            T element = createElement(columns, type);
+
+            db.saveElement(element);
         }
     }
 
@@ -273,51 +322,56 @@ public class NewLibMS
      * @param  y  메소드의 샘플 파라미터
      * @return    x 와 y의 합
      */
-    public boolean checkFormat(String line, String fileType)
+    public boolean isValidLine(String[] columns, int expectedColumns)
     {
-        boolean result =false;
-        int parNum = 0;
-        int idParNum = 0;
-        Object existence = null;    
-        String[] lineArray = line.split("/");
-
-        if(fileType.toLowerCase().equals("book")){
-            parNum = 3;
-            idParNum = 2;
-            existence = bookDB.findElement(lineArray[idParNum]);
-            if(parNum != lineArray.length){
-                System.out.println("등록할 수 없는 줄");
-            }
-            else if(parNum == lineArray.length && existence != null){
-                System.out.println("등록할 수 없는 줄");
-            }
-            else if(parNum == lineArray.length && existence == null){
-                result = true;
-                Book book = new Book(lineArray[0],lineArray[1],lineArray[2]);
-                bookDB.saveElement(book);
+        if(columns.length != expectedColumns){
+            return false;
+        }
+        
+        for(int i = 0; i < columns.length; i++){
+            columns[i] = columns[i].trim();
+            
+            if(columns[i].isEmpty()){
+                return false;
             }
         }
-        else if(fileType.toLowerCase().equals("borrow")){
-            parNum = 2;
-            idParNum = 1;
-            existence = borrowerDB.findElement(lineArray[idParNum]);
-            if(parNum != lineArray.length){
-                System.out.println("등록할 수 없는 줄");
-            }
-            else if(parNum == lineArray.length && existence != null){
-                System.out.println("등록할 수 없는 줄");
-            }
-            else if(parNum == lineArray.length && existence == null){
-                result = true;
-                Borrower borrower = new Borrower(lineArray[0],lineArray[1]);
-                borrowerDB.saveElement(borrower);
-            }
-        }
-        else{
-            System.out.println("잘못된 서식입니다.");
-        }
-
-        return result;
+        
+        return true;
     }
 
+    /**
+     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     *
+     * @param  y  메소드의 샘플 파라미터
+     * @return    x 와 y의 합
+     */
+    public <T extends Element> T createElement(String[] columns, Class<T> type)
+    {
+        if(type == Borrower.class){
+            return type.cast(new Borrower(columns[0], columns[1]));
+        }
+        if(type == Book.class){
+            return type.cast(new Book(columns[0], columns[1], columns[2]));
+        }
+        return null;
+    }
+    /**
+     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     *
+     * @param  y  메소드의 샘플 파라미터
+     * @return    x 와 y의 합
+     */
+    public int readSelection(int maxValue)
+    {
+        if(fileSelecter.hasNextLine()){
+            int number = Integer.parseInt(fileSelecter.nextLine().trim());
+            
+            if (number >= 1 && number <= maxValue){
+                return number;
+            }
+        }
+        
+        System.out.println("잘못된 선택입니다. 파일등록 종료");
+        return -1;
+    }
 }
