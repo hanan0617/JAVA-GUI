@@ -54,6 +54,7 @@ public class LibDB<E extends Element>
             System.out.println("해당 객체는 존재하지 않습니다.");
         }
     }
+
     /**
      * boolean checkLine(String ID) - 아이디 번호가 있는지 확인하는 메소드
      *
@@ -69,5 +70,16 @@ public class LibDB<E extends Element>
         }
         return false;
     }
+
+    /**
+     * DB에 저장된 요소를 순회하는 iterator 반환하는 메소드 
+     *
+     * @return    Iterator<E> - 저장된 요소를 순회하는 반복자 
+     */
+    public Iterator<E> getIterator()
+    {
+        return db.iterator() ; 
+    }
+
 
 }

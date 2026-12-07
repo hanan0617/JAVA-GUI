@@ -23,7 +23,7 @@ public class NewLibMS
     private LibDB<Book> bookDB ; 
     private ReturnDB returnDB ; 
     private final Scanner fileSelecter = new Scanner(System.in);
-    
+
     /**
      * NewLibMS 생성자 1 : 도서관 이름을 기본으로 지정해줌. 
      * 
@@ -238,7 +238,7 @@ public class NewLibMS
             }
         }
         catch(IOException e){
-            
+
         }
     }
 
@@ -252,7 +252,7 @@ public class NewLibMS
     {
         File folder =new File(folderPath);
         File[] files = folder.listFiles(file -> file.isFile());
-        
+
         Arrays.sort(files);
         for (int i = 0;i < files.length;i++){
             System.out.println((i + 1) + ". " + files[i].getName());
@@ -327,15 +327,15 @@ public class NewLibMS
         if(columns.length != expectedColumns){
             return false;
         }
-        
+
         for(int i = 0; i < columns.length; i++){
             columns[i] = columns[i].trim();
-            
+
             if(columns[i].isEmpty()){
                 return false;
             }
         }
-        
+
         return true;
     }
 
@@ -355,6 +355,7 @@ public class NewLibMS
         }
         return null;
     }
+
     /**
      * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
      *
@@ -365,13 +366,66 @@ public class NewLibMS
     {
         if(fileSelecter.hasNextLine()){
             int number = Integer.parseInt(fileSelecter.nextLine().trim());
-            
+
             if (number >= 1 && number <= maxValue){
                 return number;
             }
         }
-        
+
         System.out.println("잘못된 선택입니다. 파일등록 종료");
         return -1;
     }
+
+    /**
+     * displayBooksForLoan() : bookID 기준으로 오름차순 정렬된 대출 가능한 책을 출력하는 메소드 
+     *
+     */
+    public void displayBooksForLoan()
+    {
+        // Iterator 생성 ! 
+        Iterator<Book> iterator = bookDB.getIterator() ; 
+        int displayCount = 0 ; 
+        while(iterator.hasNext()){
+            Book book = iterator.next() ; 
+            
+            if (book.isOnLoan() == false){     // 책이 대출 가능한 경우 
+                book.display() ;      
+                displayCount ++ ; 
+            }
+        }     
+        
+        if (displayCount== 0){
+            System.out.println("대출 가능한 책이 존재하지 않습니다") ; 
+        }
+        if(displayCount>0) {
+            System.out.println("대출 가능한 책에 대한 모든 출력을 완료했습니다.") ; 
+        }
+    }
+    
+    /**
+     * displayBooksForLoan() : bookID 기준으로 오름차순 정렬된 대출중인 책을 출력하는 메소드 
+     *
+     */
+    public void displayBooksOnLoan()
+    {
+        // Iterator 생성 ! 
+        Iterator<Book> iterator = bookDB.getIterator() ; 
+        int displayCount = 0 ; 
+        while(iterator.hasNext()){
+            Book book = iterator.next() ; 
+            
+            if (book.isOnLoan() == true){     // 책이 대출중인 경우 
+                book.display() ;      
+                displayCount ++ ; 
+            }
+        }     
+        
+        if (displayCount== 0){
+            System.out.println("대출중인 책이 존재하지 않습니다") ; 
+        }
+        if(displayCount>0) {
+            System.out.println("대출중인 책에 대한 모든 출력을 완료했습니다.") ; 
+        }    
+    }
+
 }
