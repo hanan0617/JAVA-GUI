@@ -114,4 +114,14 @@ public class Book extends Element implements Comparable<Book>
     {
         return this.bookID.compareTo(book.getID());
     }
+
+    /**
+     * display() : 책의 정보를 출력하는 메소드 
+     *
+     */
+    public void display()
+    {
+        System.out.println(this) ; 
+    }
+
 }
