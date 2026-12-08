@@ -125,7 +125,7 @@ public class NewLibMS
     public void registerBook(String title , String author, String bookID)
     {
         if (title == null || author == null || bookID == null
-            || title.trim().isEmpty() || author.trim().isEmpty() || bookID.trim().isEmpty()) {
+        || title.trim().isEmpty() || author.trim().isEmpty() || bookID.trim().isEmpty()) {
             System.out.println("입력되지 않은 정보가 있어 신규 등록이 불가합니다") ; 
             return ; 
         }
@@ -155,7 +155,7 @@ public class NewLibMS
     public void registerBorrower(String name, String borrowerID) 
     {
         if (name == null || borrowerID == null
-            || name.trim().isEmpty() || borrowerID.trim().isEmpty()) {
+        || name.trim().isEmpty() || borrowerID.trim().isEmpty()) {
             System.out.println("입력되지 않은 정보가 있어 신규 등록이 불가합니다") ; 
             return ; 
         }
@@ -236,11 +236,15 @@ public class NewLibMS
      */
     public void registerByFile(String folderPath)
     {
-        File[] files = disPlay(folderPath);
-        if(files.length == 0){
+        File folder = new File(folderPath);
+        File[] files = folder.listFiles(file -> file.isFile());
+
+        if(files == null || files.length == 0){
             System.out.println("등록할 파일이 없습니다. 파일 등록을 마칩니다.");
             return ;
         }
+        
+        display(files);
 
         System.out.print("등록할 파일 번호(-1일 경우 종료) : ");
         int fileNumber = readSelection(files.length);
@@ -252,16 +256,11 @@ public class NewLibMS
 
         File file = files[fileNumber - 1];
 
-        BufferedReader reader = openFile(file.getPath());
-
-        if(reader == null){
-            System.out.println("파일을 열 수 없습니다. 파일 등록을 마칩니다.");
-            return;
-        }
-
-        try{
+        try(BufferedReader reader = new BufferedReader(new InputStreamReader(
+                                    new FileInputStream(file.getPath())));){
             System.out.print("등록할 파일의 종류 번호(1 : 이용자, 2 : 책, -1 : 종료) : ");
             int type = readSelection(2);
+            
             if(type == 1) {
                 registerEliments(reader, borrowerDB, Borrower.class);
             }
@@ -270,62 +269,31 @@ public class NewLibMS
             }
             else{
                 System.out.println("파일 등록을 종료합니다.");
+                return;
             }
-        }
+            
+        }catch(FileNotFoundException e){
+            System.out.println("파일을 열 수 없습니다. 파일 등록을 마칩니다.");
+            return;
+        }  
         catch(IOException e){ 
-            System.out.println("파일을 읽을 수 없습니다. 파일 등록을 마칩니다.");
-        }
-        finally{ 
-            try{
-                reader.close();
-            }
-            catch(IOException e){
-                System.out.println("파일을 닫는 중 오류가 발생했습니다.");
-            }
+            System.out.println("파일 처리 중 오류가 발생했습니다. 파일 등록을 마칩니다.");
+            return;
         }
     }
 
     /**
      * File[] disPlay(String folderPath) - 폴더 안의 파일 목록을 이름순으로 
-     * 번호를 붙여 출력하고 파일 배열을 반환하는 메소드
+     * 번호를 붙여 출력하는 메소드
      *
-     * @param  String folderPath(폴더의 경로)
-     * @return 폴더 안의 파일 배열, 폴더가 없거나 경로가 없으면 빈 배열
+     * @param  File[] files(파일 배열객체 : 폴더)
      */
-    public File[] disPlay(String folderPath)
+    public void display(File[] files)
     {
-        if(folderPath == null){ 
-            return new File[0];
-        }
-
-        File folder =new File(folderPath);
-        File[] files = folder.listFiles(file -> file.isFile());
-
-        if(files == null){
-            files = new File[0];
-        }
-
         Arrays.sort(files);
         for (int i = 0;i < files.length;i++){
             System.out.println((i + 1) + ". " + files[i].getName());
         }
-        return files;
-    }
-
-    /**
-     * BufferedReader openFile(String filePath) - 선택한 파일을 읽을 수 있게 
-     * 여는 메소드
-     *
-     * @param  String filePath(파일의 경로)
-     * @return 파일을 읽는 BufferedReader, 파일을 열 수 없으면 null
-     */
-    public BufferedReader openFile(String filePath)
-    {
-        try{
-            return new BufferedReader(new InputStreamReader(new FileInputStream(filePath)));
-        }catch(FileNotFoundException e){
-            return null;
-        }        
     }
 
     /**
@@ -336,21 +304,21 @@ public class NewLibMS
      * @param  BufferedReader reader(열린 파일), LibDB<T> db(저장할 DB), 
      *         Class<T> type(Borrower.class 또는 Book.class)
      */
-    public <T extends Element> void registerEliments(BufferedReader reader,
-    LibDB<T> db, Class<T> type) throws IOException
+    public <E extends Element> void registerEliments(BufferedReader reader,
+    LibDB<E> db, Class<E> type) throws IOException
     {
         int counts = 0;
         int lineNumber = 0;
 
         String line;
-        
+
         while((line = reader.readLine()) != null){
             lineNumber++;
 
             String[] columns = line.split(",",-1);
-            
-            T element;
-            
+
+            E element;
+
             try{
                 element = createElement(columns, type);
             }
@@ -358,15 +326,15 @@ public class NewLibMS
                 System.out.println(lineNumber + "번째줄 오류: " + e.getMessage());
                 continue;
             }
-            
-            String id = element.getID();
 
-            if(db.checkLine(id)){
-                System.out.println(lineNumber + "번째 줄 이미 존재하는 객체입니다. (" 
-                    + id + ")");
+            String id = element.getID();
+            E result = db.findElement(id);
+            if(result != null){
+                System.out.println(lineNumber + "번째 줄 이미 존재하는 객체입니다.");
+                System.out.println(result);
                 continue;
             }
-            
+
             db.saveElement(element);
             counts++;
         }
@@ -376,52 +344,36 @@ public class NewLibMS
     }
 
     /**
-     * boolean isValidLine(String[] columns, int expectedColumns) - 파일 한 줄의 
-     * 칸 수가 맞고 빈 칸이 없는지 검사하는 메소드 (각 칸의 앞뒤 공백도 제거함)
+     * E createElement(String[] columns, Class<T> type) - 파일 한 줄의 정보로 
+     * Borrower 또는 Book 객체를 생성하는 메소드
      *
-     * @param  String[] columns(쉼표로 나눈 한 줄), int expectedColumns(필요한 칸 수)
-     * @return 형식에 맞으면 true, 맞지 않으면 false
+     * @param  String[] columns(한 줄의 정보), Class<T> type(Borrower.class 또는 Book.class)
+     * @return 생성된 객체, 해당하는 타입이 없으면 null
      */
-    public boolean isValidLine(String[] columns, int expectedColumns)
+    public <E extends Element> E createElement(String[] columns, Class<E> type)
     {
+        int expectedColumns = (type == Borrower.class) ? 2 : 3;
+        
         if(columns.length != expectedColumns){
-            return false;
+            throw new IllegalArgumentException("데이터 형식오류기 발생했습니다.");
         }
 
         for(int i = 0; i < columns.length; i++){
             columns[i] = columns[i].trim();
 
             if(columns[i].isEmpty()){
-                return false;
+                throw new IllegalArgumentException("빈 데이터가 존재합니다.");
             }
-        }
-
-        return true;
-    }
-
-    /**
-     * T createElement(String[] columns, Class<T> type) - 파일 한 줄의 정보로 
-     * Borrower 또는 Book 객체를 생성하는 메소드
-     *
-     * @param  String[] columns(한 줄의 정보), Class<T> type(Borrower.class 또는 Book.class)
-     * @return 생성된 객체, 해당하는 타입이 없으면 null
-     */
-    public <T extends Element> T createElement(String[] columns, Class<T> type)
-    {
-        int expectedColumns = (type == Borrower.class) ? 2 : 3;
-        
-        if(!isValidLine(columns, expectedColumns)){
-            throw new IllegalArgumentException("데이터 형식오류");
         }
         
         if(type == Borrower.class){
-            return (T) new Borrower(columns[0], columns[1]);
+            return (E) new Borrower(columns[0], columns[1]);
         }
-        
+
         if(type == Book.class){
-            return (T) new Book(columns[0], columns[1], columns[2]);
+            return (E) new Book(columns[0], columns[1], columns[2]);
         }
-        
+
         throw new IllegalArgumentException("잘못된 객체 타입입니다.");
     }
 
@@ -467,13 +419,13 @@ public class NewLibMS
         int displayCount = 0 ; 
         while(iterator.hasNext()){
             Book book = iterator.next() ; 
-            
+
             if (book.isOnLoan() == false){     // 책이 대출 가능한 경우 
                 book.display() ;      
                 displayCount ++ ; 
             }
         }     
-        
+
         if (displayCount== 0){
             System.out.println("대출 가능한 책이 존재하지 않습니다") ; 
         }
@@ -481,7 +433,7 @@ public class NewLibMS
             System.out.println("대출 가능한 책에 대한 모든 출력을 완료했습니다.") ; 
         }
     }
-    
+
     /**
      * displayBooksOnLoan() : bookID 기준으로 오름차순 정렬된 대출중인 책을 출력하는 메소드 
      *
@@ -494,13 +446,13 @@ public class NewLibMS
         int displayCount = 0 ; 
         while(iterator.hasNext()){
             Book book = iterator.next() ; 
-            
+
             if (book.isOnLoan() == true){     // 책이 대출중인 경우 
                 book.display() ;      
                 displayCount ++ ; 
             }
         }     
-        
+
         if (displayCount== 0){
             System.out.println("대출중인 책이 존재하지 않습니다") ; 
         }
