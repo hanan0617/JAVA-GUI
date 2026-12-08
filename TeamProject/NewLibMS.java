@@ -272,10 +272,10 @@ public class NewLibMS
                 System.out.println("파일 등록을 종료합니다.");
             }
         }
-        catch(IOException e){ // 파일을 읽는 도중 오류가 난 경우
+        catch(IOException e){ 
             System.out.println("파일을 읽을 수 없습니다. 파일 등록을 마칩니다.");
         }
-        finally{ // 등록이 끝나거나 종료되면 파일을 닫는다
+        finally{ 
             try{
                 reader.close();
             }
@@ -294,14 +294,14 @@ public class NewLibMS
      */
     public File[] disPlay(String folderPath)
     {
-        if(folderPath == null){ // 경로가 입력되지 않으면 파일이 없는 경우로 처리
+        if(folderPath == null){ 
             return new File[0];
         }
 
         File folder =new File(folderPath);
         File[] files = folder.listFiles(file -> file.isFile());
 
-        if(files == null){ // 폴더가 없으면 파일이 없는 경우로 처리
+        if(files == null){
             files = new File[0];
         }
 
@@ -330,8 +330,8 @@ public class NewLibMS
 
     /**
      * void registerEliments(BufferedReader reader, LibDB<T> db, Class<T> type) - 
-     * 파일을 한 줄씩 읽어 형식 검사와 중복 검사를 한 뒤 객체를 만들어 DB에 
-     * 저장하고 등록된 수를 출력하는 메소드
+     * 파일을 한 줄씩 읽어 객체를 생성한 뒤, 그 과정에서 발생하는 오류를 검사하고 
+     * 객체 저장하고 등록된 수를 출력하는 메소드
      *
      * @param  BufferedReader reader(열린 파일), LibDB<T> db(저장할 DB), 
      *         Class<T> type(Borrower.class 또는 Book.class)
@@ -342,31 +342,31 @@ public class NewLibMS
         int counts = 0;
         int lineNumber = 0;
 
-        int expectedColumns = (type == Borrower.class) ? 2 : 3;
-
         String line;
+        
         while((line = reader.readLine()) != null){
             lineNumber++;
-            if(lineNumber  == 1 && line.startsWith("\uFEFF")){
-                line = line.substring(1);
-            }
-            String[] columns = line.split(",",-1);
 
-            if (!isValidLine(columns, expectedColumns)){
-                System.out.println(lineNumber + "번째 줄 형식오류");
+            String[] columns = line.split(",",-1);
+            
+            T element;
+            
+            try{
+                element = createElement(columns, type);
+            }
+            catch(IllegalArgumentException e){
+                System.out.println(lineNumber + "번째줄 오류: " + e.getMessage());
                 continue;
             }
-
-            String id = columns[expectedColumns - 1];
+            
+            String id = element.getID();
 
             if(db.checkLine(id)){
                 System.out.println(lineNumber + "번째 줄 이미 존재하는 객체입니다. (" 
                     + id + ")");
                 continue;
             }
-
-            T element = createElement(columns, type);
-
+            
             db.saveElement(element);
             counts++;
         }
@@ -408,13 +408,21 @@ public class NewLibMS
      */
     public <T extends Element> T createElement(String[] columns, Class<T> type)
     {
+        int expectedColumns = (type == Borrower.class) ? 2 : 3;
+        
+        if(!isValidLine(columns, expectedColumns)){
+            throw new IllegalArgumentException("데이터 형식오류");
+        }
+        
         if(type == Borrower.class){
-            return type.cast(new Borrower(columns[0], columns[1]));
+            return (T) new Borrower(columns[0], columns[1]);
         }
+        
         if(type == Book.class){
-            return type.cast(new Book(columns[0], columns[1], columns[2]));
+            return (T) new Book(columns[0], columns[1], columns[2]);
         }
-        return null;
+        
+        throw new IllegalArgumentException("잘못된 객체 타입입니다.");
     }
 
     /**
