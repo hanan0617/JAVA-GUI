@@ -4,9 +4,6 @@ import TeamProject.DataBase.*;
 import java.util.* ; 
 import java.time.* ; 
 import java.io.*;
-import java.util.StringTokenizer;
-import java.io.File;
-import java.io.UnsupportedEncodingException;
 
 /**
  * NewLibMS 클래스 : 책 대출, 신규 이용자 등록, 신규 책 등록 기능을 
@@ -22,8 +19,7 @@ public class NewLibMS
     private LoanDB loanDB ; 
     private LibDB<Book> bookDB ; 
     private ReturnDB returnDB ; 
-    private final Scanner fileSelecter = new Scanner(System.in);
-
+    
     /**
      * NewLibMS 생성자 1 : 도서관 이름을 기본으로 지정해줌. 
      * 
@@ -262,16 +258,15 @@ public class NewLibMS
             int type = readSelection(2);
             
             if(type == 1) {
-                registerEliments(reader, borrowerDB, Borrower.class);
+                registerElements(reader, borrowerDB, Borrower.class);
             }
             else if(type == 2){
-                registerEliments(reader, bookDB, Book.class);
+                registerElements(reader, bookDB, Book.class);
             }
             else{
                 System.out.println("파일 등록을 종료합니다.");
                 return;
             }
-            
         }catch(FileNotFoundException e){
             System.out.println("파일을 열 수 없습니다. 파일 등록을 마칩니다.");
             return;
@@ -304,7 +299,7 @@ public class NewLibMS
      * @param  BufferedReader reader(열린 파일), LibDB<T> db(저장할 DB), 
      *         Class<T> type(Borrower.class 또는 Book.class)
      */
-    public <E extends Element> void registerEliments(BufferedReader reader,
+    public <E extends Element> void registerElements(BufferedReader reader,
     LibDB<E> db, Class<E> type) throws IOException
     {
         int counts = 0;
@@ -327,11 +322,10 @@ public class NewLibMS
                 continue;
             }
 
-            String id = element.getID();
-            E result = db.findElement(id);
+            E result = db.findElement(element.getID());
             if(result != null){
-                System.out.println(lineNumber + "번째 줄 이미 존재하는 객체입니다.");
-                System.out.println(result);
+                System.out.println(lineNumber + "번째 줄 이미 존재하는 객체입니다.\n"
+                    + result);
                 continue;
             }
 
@@ -386,9 +380,11 @@ public class NewLibMS
      */
     public int readSelection(int maxValue)
     {
-        if(fileSelecter.hasNextLine()){
+        Scanner scan = new Scanner(System.in);
+        
+        if(scan.hasNextLine()){
             try{
-                int number = Integer.parseInt(fileSelecter.nextLine().trim());
+                int number = Integer.parseInt(scan.nextLine().trim());
 
                 if (number == -1){ // -1은 종료 선택
                     return -1;
