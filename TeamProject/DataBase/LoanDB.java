@@ -4,15 +4,15 @@ import java.util.* ;
 /**
  * LoanDB : 대출 DB
  *
- * @author (2025957072 강서윤, 2025320018 진시원)
- * @version (2026-11-04)
+ * @author (2025957072 강서윤, 2025320018 진시원, 2025320037 윤승환)
+ * @version (2026.12.08)
  */
 public class LoanDB
 {
     private ArrayList<Loan> loanElements; 
 
     /**
-     * Loan 클래스의 객체 생성자
+     * LoanDB 클래스의 객체 생성자
      */
     public LoanDB()
     {
@@ -28,7 +28,7 @@ public class LoanDB
     public void saveLoan(Loan loan) 
     {
         loanElements.add(loan) ;  
-        System.out.println("대출이 성공적으로 완료하였습니다") ; 
+        System.out.println("대출 객체를 대출DB에 저장했습니다") ; 
     }
 
     /**

@@ -6,8 +6,8 @@ import java.time.*;
 /**
  * Loan 이용자 객체와 책 객체를 입력받아 대출객체를 만드는 class
  *
- * @author (2025320018 진시원)
- * @version (2026.11.16)
+ * @author (2025320018 진시원, 2025320037 윤승환)
+ * @version (2026.12.08)
  */
 public class Loan
 {
@@ -24,9 +24,6 @@ public class Loan
     {
         this.borrower = borrower;
         this.book = book;
-
-        borrower.attachLoan(this);
-        book.attachLoan(this) ; 
 
         this.loanDate = LocalDate.now();
         this.dueDate = this.loanDate.plusDays(15);
@@ -63,6 +60,16 @@ public class Loan
     public LocalDate getLoanDate() 
     {
         return loanDate ; 
+    }
+
+    /**
+     * getDueDate() - 반납 기한을 반환하는 메소드 
+     *
+     * @return   반납 기한
+     */
+    public LocalDate getDueDate() 
+    {
+        return dueDate ; 
     }
 
 }

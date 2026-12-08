@@ -12,8 +12,8 @@ import java.io.UnsupportedEncodingException;
  * NewLibMS 클래스 : 책 대출, 신규 이용자 등록, 신규 책 등록 기능을 
  * 제공하는 도서관 관리 시스템의 클래스 .  
  *
- * @author (2025957072 강서윤, 2025320018 진시원)
- * @version (2026-11-23)
+ * @author (2025957072 강서윤, 2025320018 진시원, 2025320037 윤승환)
+ * @version (2026.12.08)
  */
 public class NewLibMS
 {
@@ -31,7 +31,7 @@ public class NewLibMS
     public NewLibMS()
     {
         this.libraryName = "New Library" ;  
-        this.borrowerDB = new LibDB() ;
+        this.borrowerDB = new LibDB<Borrower>() ;
         this.loanDB = new LoanDB() ;
         this.bookDB =new LibDB<Book>() ;
         this.returnDB = new ReturnDB() ; 
@@ -53,13 +53,20 @@ public class NewLibMS
 
     /**
      * borrowBook() : 학번과 책 등록 번호를 토대로 대출 객체를 
-     * 생성하는 메소드 
+     * 생성하고 대출 완료와 반납 기한을 출력하는 메소드 
      *
-     * @param     학번 (studentId) , 책 등록 번호 (bookID)
-     * @return    대출 객체 (Loan)
+     * @param     학번 (borrowerID) , 책 등록 번호 (bookID)
      */
     public void borrowBook(String borrowerID , String bookID)
     {
+        // 입력값 앞뒤 공백 제거
+        if (borrowerID != null) {
+            borrowerID = borrowerID.trim() ; 
+        }
+        if (bookID != null) {
+            bookID = bookID.trim() ; 
+        }
+
         // 이용자, 책이 시스템에 존재하는지 찾기 
         Borrower borrower = borrowerDB.findElement(borrowerID) ; 
         Book book = bookDB.findElement(bookID) ;
@@ -68,7 +75,7 @@ public class NewLibMS
             System.out.println("등록되지 않은 이용자입니다. 대출이 불가능합니다. ") ;         
         } 
 
-        if(book == null) {
+        else if(book == null) {   // 이용자가 없으면 이용자 메시지만 출력하고 마침
             System.out.println("등록되지 않은 책입니다. 대출이 불가능합니다.") ; 
         }
 
@@ -100,7 +107,7 @@ public class NewLibMS
                     // 대출 DB에 저장
                     loanDB.saveLoan(loan) ; 
 
-                    System.out.println("대출이 성공적으로 완료되었습니다 ! ") ; 
+                    System.out.println("대출이 성공적으로 완료되었습니다 ! 반납 기한 : " + loan.getDueDate()) ; 
                 } 
             }
 
@@ -114,10 +121,20 @@ public class NewLibMS
      * registerBook() : 신규 책 등록 후 그 내용을 고지하는 메소드.  
      *
      * @param     책 제목(title), 저자(author), 책 등록번호(bookId)
-     * @return    책 객체(Book)
      */
     public void registerBook(String title , String author, String bookID)
     {
+        if (title == null || author == null || bookID == null
+            || title.trim().isEmpty() || author.trim().isEmpty() || bookID.trim().isEmpty()) {
+            System.out.println("입력되지 않은 정보가 있어 신규 등록이 불가합니다") ; 
+            return ; 
+        }
+
+        // 입력값 앞뒤 공백 제거
+        title = title.trim() ; 
+        author = author.trim() ; 
+        bookID = bookID.trim() ; 
+
         Book registeredBook = bookDB.findElement(bookID) ;   // 향후 getID() 추가 예정 
 
         if (registeredBook != null) { // 이미 등록된 책일 경우 
@@ -133,11 +150,20 @@ public class NewLibMS
     /**
      * registerBorrower() : 신규 이용자 등록 후 그 내용을 고지하는 메소드 . 
      *
-     * @param    책 등록 번호 (bookID)
-     * @return   책 객체 (Book)
+     * @param    이용자 이름 (name), 학번 (borrowerID)
      */
     public void registerBorrower(String name, String borrowerID) 
     {
+        if (name == null || borrowerID == null
+            || name.trim().isEmpty() || borrowerID.trim().isEmpty()) {
+            System.out.println("입력되지 않은 정보가 있어 신규 등록이 불가합니다") ; 
+            return ; 
+        }
+
+        // 입력값 앞뒤 공백 제거
+        name = name.trim() ; 
+        borrowerID = borrowerID.trim() ; 
+
         Borrower registeredBorrower = borrowerDB.findElement(borrowerID) ;  // 향후 getID() 추가 예정 
 
         if (registeredBorrower != null) { // 이미 등록된 이용자일 경우 오류 메시지 
@@ -158,6 +184,11 @@ public class NewLibMS
      */
     public void returnBook(String bookID)
     {
+        // 입력값 앞뒤 공백 제거
+        if (bookID != null) {
+            bookID = bookID.trim() ; 
+        }
+
         Book book = bookDB.findElement(bookID) ; 
 
         if (book == null){
@@ -175,12 +206,13 @@ public class NewLibMS
                 // 대출 객체 찾기 
                 Loan loan = book.getLoan() ; 
 
-                // 이용자, 대출일 찾기 
+                // 이용자, 대출일, 반납 기한 찾기 
                 Borrower borrower = loan.getBorrower() ; 
                 LocalDate loanDate = loan.getLoanDate() ; 
+                LocalDate dueDate = loan.getDueDate() ; 
 
                 // 반납 객체 생성 
-                ReturnObject returnObject = new ReturnObject(borrower.getID(), bookID,loanDate) ; 
+                ReturnObject returnObject = new ReturnObject(borrower.getID(), bookID, loanDate, dueDate) ; 
 
                 returnDB.saveReturnObject(returnObject) ; 
 
@@ -206,7 +238,7 @@ public class NewLibMS
     {
         File[] files = disPlay(folderPath);
         if(files.length == 0){
-            System.out.println("선택하신 폴더가 비어있습니다.");
+            System.out.println("등록할 파일이 없습니다. 파일 등록을 마칩니다.");
             return ;
         }
 
@@ -223,35 +255,55 @@ public class NewLibMS
         BufferedReader reader = openFile(file.getPath());
 
         if(reader == null){
-            System.out.println("파일 등록 오류.");
+            System.out.println("파일을 열 수 없습니다. 파일 등록을 마칩니다.");
             return;
         }
 
-        System.out.print("등록할 파일의 종류 번호(1 : 이용자, 2 : 책, -1 : 종료) : ");
-        int type = readSelection(2);
         try{
+            System.out.print("등록할 파일의 종류 번호(1 : 이용자, 2 : 책, -1 : 종료) : ");
+            int type = readSelection(2);
             if(type == 1) {
                 registerEliments(reader, borrowerDB, Borrower.class);
             }
             else if(type == 2){
                 registerEliments(reader, bookDB, Book.class);
             }
+            else{
+                System.out.println("파일 등록을 종료합니다.");
+            }
         }
-        catch(IOException e){
-
+        catch(IOException e){ // 파일을 읽는 도중 오류가 난 경우
+            System.out.println("파일을 읽을 수 없습니다. 파일 등록을 마칩니다.");
+        }
+        finally{ // 등록이 끝나거나 종료되면 파일을 닫는다
+            try{
+                reader.close();
+            }
+            catch(IOException e){
+                System.out.println("파일을 닫는 중 오류가 발생했습니다.");
+            }
         }
     }
 
     /**
-     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     * File[] disPlay(String folderPath) - 폴더 안의 파일 목록을 이름순으로 
+     * 번호를 붙여 출력하고 파일 배열을 반환하는 메소드
      *
-     * @param  y  메소드의 샘플 파라미터
-     * @return    x 와 y의 합
+     * @param  String folderPath(폴더의 경로)
+     * @return 폴더 안의 파일 배열, 폴더가 없거나 경로가 없으면 빈 배열
      */
     public File[] disPlay(String folderPath)
     {
+        if(folderPath == null){ // 경로가 입력되지 않으면 파일이 없는 경우로 처리
+            return new File[0];
+        }
+
         File folder =new File(folderPath);
         File[] files = folder.listFiles(file -> file.isFile());
+
+        if(files == null){ // 폴더가 없으면 파일이 없는 경우로 처리
+            files = new File[0];
+        }
 
         Arrays.sort(files);
         for (int i = 0;i < files.length;i++){
@@ -261,10 +313,11 @@ public class NewLibMS
     }
 
     /**
-     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     * BufferedReader openFile(String filePath) - 선택한 파일을 읽을 수 있게 
+     * 여는 메소드
      *
-     * @param  y  메소드의 샘플 파라미터
-     * @return    x 와 y의 합
+     * @param  String filePath(파일의 경로)
+     * @return 파일을 읽는 BufferedReader, 파일을 열 수 없으면 null
      */
     public BufferedReader openFile(String filePath)
     {
@@ -276,10 +329,12 @@ public class NewLibMS
     }
 
     /**
-     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     * void registerEliments(BufferedReader reader, LibDB<T> db, Class<T> type) - 
+     * 파일을 한 줄씩 읽어 형식 검사와 중복 검사를 한 뒤 객체를 만들어 DB에 
+     * 저장하고 등록된 수를 출력하는 메소드
      *
-     * @param  y  메소드의 샘플 파라미터
-     * @return    x 와 y의 합
+     * @param  BufferedReader reader(열린 파일), LibDB<T> db(저장할 DB), 
+     *         Class<T> type(Borrower.class 또는 Book.class)
      */
     public <T extends Element> void registerEliments(BufferedReader reader,
     LibDB<T> db, Class<T> type) throws IOException
@@ -313,14 +368,19 @@ public class NewLibMS
             T element = createElement(columns, type);
 
             db.saveElement(element);
+            counts++;
         }
+
+        String typeName = (type == Borrower.class) ? "Borrower" : "Book";
+        System.out.println("등록된 " + typeName + "의 수 : " + counts + ", 등록이 완료되었습니다.");
     }
 
     /**
-     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     * boolean isValidLine(String[] columns, int expectedColumns) - 파일 한 줄의 
+     * 칸 수가 맞고 빈 칸이 없는지 검사하는 메소드 (각 칸의 앞뒤 공백도 제거함)
      *
-     * @param  y  메소드의 샘플 파라미터
-     * @return    x 와 y의 합
+     * @param  String[] columns(쉼표로 나눈 한 줄), int expectedColumns(필요한 칸 수)
+     * @return 형식에 맞으면 true, 맞지 않으면 false
      */
     public boolean isValidLine(String[] columns, int expectedColumns)
     {
@@ -340,10 +400,11 @@ public class NewLibMS
     }
 
     /**
-     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     * T createElement(String[] columns, Class<T> type) - 파일 한 줄의 정보로 
+     * Borrower 또는 Book 객체를 생성하는 메소드
      *
-     * @param  y  메소드의 샘플 파라미터
-     * @return    x 와 y의 합
+     * @param  String[] columns(한 줄의 정보), Class<T> type(Borrower.class 또는 Book.class)
+     * @return 생성된 객체, 해당하는 타입이 없으면 null
      */
     public <T extends Element> T createElement(String[] columns, Class<T> type)
     {
@@ -357,18 +418,28 @@ public class NewLibMS
     }
 
     /**
-     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     * int readSelection(int maxValue) - 사용자가 입력한 번호를 읽어 
+     * 1부터 maxValue 사이이면 반환하는 메소드
      *
-     * @param  y  메소드의 샘플 파라미터
-     * @return    x 와 y의 합
+     * @param  int maxValue(선택할 수 있는 가장 큰 번호)
+     * @return 선택한 번호, -1을 입력하거나 잘못 입력하면 -1
      */
     public int readSelection(int maxValue)
     {
         if(fileSelecter.hasNextLine()){
-            int number = Integer.parseInt(fileSelecter.nextLine().trim());
+            try{
+                int number = Integer.parseInt(fileSelecter.nextLine().trim());
 
-            if (number >= 1 && number <= maxValue){
-                return number;
+                if (number == -1){ // -1은 종료 선택
+                    return -1;
+                }
+
+                if (number >= 1 && number <= maxValue){
+                    return number;
+                }
+            }
+            catch(NumberFormatException e){ // 숫자가 아닌 값이나 빈 줄이 입력된 경우
+                System.out.println("숫자가 아닌 값이 입력되었습니다.");
             }
         }
 
@@ -403,7 +474,7 @@ public class NewLibMS
     }
     
     /**
-     * displayBooksForLoan() : bookID 기준으로 오름차순 정렬된 대출중인 책을 출력하는 메소드 
+     * displayBooksOnLoan() : bookID 기준으로 오름차순 정렬된 대출중인 책을 출력하는 메소드 
      *
      */
     public void displayBooksOnLoan()

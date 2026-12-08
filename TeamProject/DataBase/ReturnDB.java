@@ -4,8 +4,8 @@ import java.util.* ;
 /**
  * ReturnDB : 반납 DB
  *
- * @author (2025957072 강서윤, 2025320018 진시원)
- * @version (2026-11-18)
+ * @author (2025957072 강서윤, 2025320018 진시원, 2025320037 윤승환)
+ * @version (2026.12.08)
  */
 public class ReturnDB
 {
@@ -21,7 +21,8 @@ public class ReturnDB
     }
 
     /**
-     * saveReturnObject() 
+     * saveReturnObject() : 반납 객체를 이용자 학번별 목록에 추가하여 반납 DB에 
+     * 저장하는 메소드
      *
      * @param  반납 객체 
      */
@@ -36,6 +37,7 @@ public class ReturnDB
         if (returnElements.containsKey(borrowerID)==false){ // 이용자가 반납을 처음 하는 경우 --> ArrayList 생성 필요 
             al = new ArrayList<ReturnObject> () ; 
             al.add(returnObject) ;
+            returnElements.put(borrowerID, al) ;   // 새로 만든 목록을 반납 DB에 저장
         } else {                                            // 이용자가 반납이 처음이 아닌 경우 ---> ArrayList 이미 존재 
             al = returnElements.get(borrowerID) ;
             al.add(returnObject) ; 

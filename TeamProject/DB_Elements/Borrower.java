@@ -4,8 +4,8 @@ import java.util.* ;
 /**
  * Borrower 책을 빌리는 이용자 객체를 생성하는 클래스
  *
- * @author (2025320018 진시원)
- * @version (2026.11.16)
+ * @author (2025320018 진시원, 2025320037 윤승환)
+ * @version (2026.12.08)
  */
 public class Borrower extends Element implements Comparable<Borrower>
 {
@@ -63,7 +63,6 @@ public class Borrower extends Element implements Comparable<Borrower>
             returnValue = false ; 
         }
 
-        System.out.println("getLoanCount를 실행했습니다..");
         return returnValue ; 
     }
 
@@ -77,11 +76,13 @@ public class Borrower extends Element implements Comparable<Borrower>
     {
         String bookID = loan.getBook().getID() ; 
 
-        // LoanData 순회 
-        for (Loan loan2 :loanData){
+        // LoanData 순회 : 순회 중 삭제는 Iterator의 remove로 한다
+        Iterator<Loan> iterator = loanData.iterator() ; 
+        while (iterator.hasNext()){
+            Loan loan2 = iterator.next() ; 
             String bookID2= loan2.getBook().getID() ; 
             if (bookID.equals(bookID2)){
-                loanData.remove(loan2) ; 
+                iterator.remove() ; 
             }
         }
     }
