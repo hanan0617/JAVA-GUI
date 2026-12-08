@@ -101,7 +101,7 @@ public class Book extends Element implements Comparable<Book>
      */
     public String toString()
     {
-        return title + " " + author + " " + bookID;
+        return "책 제목: "+title + ", 저자: " + author + ", ISBN : " + bookID;
     }
 
     /**

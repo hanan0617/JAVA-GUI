@@ -453,6 +453,7 @@ public class NewLibMS
      */
     public void displayBooksForLoan()
     {
+        System.out.println("===== 대출가능 책 목록 =====") ; 
         // Iterator 생성 ! 
         Iterator<Book> iterator = bookDB.getIterator() ; 
         int displayCount = 0 ; 
@@ -479,6 +480,7 @@ public class NewLibMS
      */
     public void displayBooksOnLoan()
     {
+        System.out.println("=====대출중인 책 목록=====") ; 
         // Iterator 생성 ! 
         Iterator<Book> iterator = bookDB.getIterator() ; 
         int displayCount = 0 ; 
