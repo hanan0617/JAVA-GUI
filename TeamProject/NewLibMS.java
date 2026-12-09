@@ -19,7 +19,7 @@ public class NewLibMS
     private LoanDB loanDB ; 
     private LibDB<Book> bookDB ; 
     private ReturnDB returnDB ; 
-    
+
     /**
      * NewLibMS 생성자 1 : 도서관 이름을 기본으로 지정해줌. 
      * 
@@ -53,7 +53,7 @@ public class NewLibMS
      *
      * @param     학번 (borrowerID) , 책 등록 번호 (bookID)
      */
-    public void borrowBook(String borrowerID , String bookID)
+    public Loan borrowBook(String borrowerID , String bookID)
     {
         // 입력값 앞뒤 공백 제거
         if (borrowerID != null) {
@@ -68,62 +68,48 @@ public class NewLibMS
         Book book = bookDB.findElement(bookID) ;
 
         if (borrower == null) {
-            System.out.println("등록되지 않은 이용자입니다. 대출이 불가능합니다. ") ;         
+            throw new IllegalArgumentException("등록되지 않은 이용자입니다. 대출이 불가능합니다. ") ;         
+        } 
+        else if(book == null) {   // 이용자가 없으면 이용자 메시지만 출력하고 마침
+            throw new IllegalArgumentException("등록되지 않은 책입니다. 대출이 불가능합니다.") ; 
+        }
+        
+        // 책의 대출 가능 여부 확인 
+        boolean onLoan = book.isOnLoan() ;
+        if(onLoan==true) {
+            throw new IllegalArgumentException("대출 불가 : 책이 이미 대출중입니다.") ;
+        }
+        
+        // 이용자의 대출 가능 여부 확인
+        boolean result = borrower.isUnderLoanLimit() ; 
+        if (result == false){
+            throw new IllegalArgumentException("대출 불가 : 이용자의 대출 가능 권수가 0권입니다. ") ; 
         } 
 
-        else if(book == null) {   // 이용자가 없으면 이용자 메시지만 출력하고 마침
-            System.out.println("등록되지 않은 책입니다. 대출이 불가능합니다.") ; 
-        }
+        // 대출 객체 생성 (대출 ---> 이용자, 책)
+        Loan loan = new Loan(borrower,book) ; 
 
-        if(borrower!=null && book!=null){
-            System.out.println("[확인] 책과 이용자가 등록되어 있음. ") ;
+        // 양방향 연결 ! (이용자,책 ----> 대출)
+        borrower.attachLoan(loan) ; 
+        book.attachLoan(loan) ; 
 
-            // 책의 대출 가능 여부 확인 
-            boolean onLoan = book.isOnLoan() ; 
+        // 대출 DB에 저장
+        loanDB.saveLoan(loan) ; 
 
-            if (onLoan == false) {
-                System.out.println("[확인] 책이 대출중이 아님") ; 
-
-                // 이용자의 대출 가능 여부 확인
-                boolean result = borrower.isUnderLoanLimit() ; 
-
-                if (result == false){
-                    System.out.println("대출 불가 : 이용자의 대출 가능 권수가 0권입니다. ") ; 
-                } 
-                if (result == true) {
-                    System.out.println("[확인] 이용자의 대출 가능 권수가 1권 이상임.") ; 
-
-                    // 대출 객체 생성 (대출 ---> 이용자, 책)
-                    Loan loan = new Loan(borrower,book) ; 
-
-                    // 양방향 연결 ! (이용자,책 ----> 대출)
-                    borrower.attachLoan(loan) ; 
-                    book.attachLoan(loan) ; 
-
-                    // 대출 DB에 저장
-                    loanDB.saveLoan(loan) ; 
-
-                    System.out.println("대출이 성공적으로 완료되었습니다 ! 반납 기한 : " + loan.getDueDate()) ; 
-                } 
-            }
-
-            if(onLoan==true) {
-                System.out.println("대출 불가 : 책이 이미 대출중입니다.") ;
-            }
-        }
+        System.out.println("대출이 성공적으로 완료되었습니다 ! 반납 기한 : " + loan.getDueDate()) ; 
+        
+        return loan;
     }
-
     /**
      * registerBook() : 신규 책 등록 후 그 내용을 고지하는 메소드.  
      *
      * @param     책 제목(title), 저자(author), 책 등록번호(bookId)
      */
-    public void registerBook(String title , String author, String bookID)
+    public Book registerBook(String title , String author, String bookID)
     {
         if (title == null || author == null || bookID == null
         || title.trim().isEmpty() || author.trim().isEmpty() || bookID.trim().isEmpty()) {
-            System.out.println("입력되지 않은 정보가 있어 신규 등록이 불가합니다") ; 
-            return ; 
+            throw new IllegalArgumentException("입력되지 않은 정보가 있어 신규 등록이 불가합니다") ; 
         }
 
         // 입력값 앞뒤 공백 제거
@@ -134,12 +120,12 @@ public class NewLibMS
         Book registeredBook = bookDB.findElement(bookID) ;   // 향후 getID() 추가 예정 
 
         if (registeredBook != null) { // 이미 등록된 책일 경우 
-            System.out.println("이미 등록된 책이어서 신규 등록이 불가합니다") ;   //  seq dgm과 동일하게 작성
+            throw new IllegalArgumentException("이미 등록된 책이어서 신규 등록이 불가합니다") ;   //  seq dgm과 동일하게 작성
         }
         else{
             Book book = new Book(title,author,bookID) ; 
             bookDB.saveElement(book) ;   // 책DB에 저장 
-            System.out.println("신규 책 등록이 완료됨 !") ; 
+            return book; 
         }
     }
 
@@ -148,12 +134,11 @@ public class NewLibMS
      *
      * @param    이용자 이름 (name), 학번 (borrowerID)
      */
-    public void registerBorrower(String name, String borrowerID) 
+    public Borrower registerBorrower(String name, String borrowerID) 
     {
         if (name == null || borrowerID == null
         || name.trim().isEmpty() || borrowerID.trim().isEmpty()) {
-            System.out.println("입력되지 않은 정보가 있어 신규 등록이 불가합니다") ; 
-            return ; 
+            throw new IllegalArgumentException("입력되지 않은 정보가 있어 신규 등록이 불가합니다") ; 
         }
 
         // 입력값 앞뒤 공백 제거
@@ -163,12 +148,12 @@ public class NewLibMS
         Borrower registeredBorrower = borrowerDB.findElement(borrowerID) ;  // 향후 getID() 추가 예정 
 
         if (registeredBorrower != null) { // 이미 등록된 이용자일 경우 오류 메시지 
-            System.out.println("이미 등록된 이용자여서 신규 등록이 불가합니다") ;  // seq dgm과 동일하게 작성
+            throw new IllegalArgumentException("이미 등록된 이용자여서 신규 등록이 불가합니다") ;  // seq dgm과 동일하게 작성
         }
         else{
-            System.out.println("신규 이용자 등록이 가능합니다 ! "); 
             Borrower borrower = new Borrower(name, borrowerID) ; 
             borrowerDB.saveElement(borrower) ;
+            return borrower;
         }
 
     }
@@ -178,7 +163,7 @@ public class NewLibMS
      *
      * @param     책의 등록 번호
      */
-    public void returnBook(String bookID)
+    public ReturnObject returnBook(String bookID)
     {
         // 입력값 앞뒤 공백 제거
         if (bookID != null) {
@@ -188,17 +173,15 @@ public class NewLibMS
         Book book = bookDB.findElement(bookID) ; 
 
         if (book == null){
-            System.out.println("등록되지 않은 책입니다. 책 반납이 불가능합니다.") ; 
+            throw new IllegalArgumentException("등록되지 않은 책입니다. 책 반납이 불가능합니다.") ; 
         } else {
             System.out.println("등록된 책입니다. 책 반납이 가능합니다.") ;
 
             boolean onLoan = book.isOnLoan() ; 
 
             if (onLoan == false) {
-                System.out.println("대출중인 책이 아닙니다. 책 반납이 불가능합니다.") ; 
+                throw new IllegalArgumentException("대출중인 책이 아닙니다. 책 반납이 불가능합니다.") ; 
             } else  {
-                System.out.println("대출중인 책입니다. 책 반납이 가능합니다.") ; 
-
                 // 대출 객체 찾기 
                 Loan loan = book.getLoan() ; 
 
@@ -219,7 +202,7 @@ public class NewLibMS
                 // 링크 끊기 (대출 --/---> 이용자, 책)
                 loanDB.deleteLoan(loan) ; 
 
-                System.out.println("[반납 완료] 반납이 성공적으로 완료되었습니다 ! ") ; 
+                return returnObject;
             }
         }
     }
@@ -230,33 +213,28 @@ public class NewLibMS
      *
      * @param  String folderPath(폴더의 경로)
      */
-    public void registerByFile(String folderPath)
+    public void registerByFile(String folderPath, int type)
     {
         File folder = new File(folderPath);
         File[] files = folder.listFiles(file -> file.isFile());
 
         if(files == null || files.length == 0){
-            System.out.println("등록할 파일이 없습니다. 파일 등록을 마칩니다.");
-            return ;
+            throw new IllegalArgumentException("등록할 파일이 없습니다. 파일 등록을 마칩니다.");
         }
-        
+
         display(files);
 
         System.out.print("등록할 파일 번호(-1일 경우 종료) : ");
         int fileNumber = readSelection(files.length);
 
         if(fileNumber == -1){
-            System.out.println("파일 등록을 종료합니다.");
-            return;
+            throw new IllegalArgumentException("파일 등록을 종료합니다.");
         }
 
         File file = files[fileNumber - 1];
 
         try(BufferedReader reader = new BufferedReader(new InputStreamReader(
-                                    new FileInputStream(file.getPath())));){
-            System.out.print("등록할 파일의 종류 번호(1 : 이용자, 2 : 책, -1 : 종료) : ");
-            int type = readSelection(2);
-            
+                    new FileInputStream(file.getPath())));){
             if(type == 1) {
                 registerElements(reader, borrowerDB, Borrower.class);
             }
@@ -264,16 +242,13 @@ public class NewLibMS
                 registerElements(reader, bookDB, Book.class);
             }
             else{
-                System.out.println("파일 등록을 종료합니다.");
-                return;
+                throw new IllegalArgumentException("파일 등록을 종료합니다.");
             }
         }catch(FileNotFoundException e){
-            System.out.println("파일을 열 수 없습니다. 파일 등록을 마칩니다.");
-            return;
+            throw new IllegalArgumentException("파일을 열 수 없습니다. 파일 등록을 마칩니다.");
         }  
         catch(IOException e){ 
-            System.out.println("파일 처리 중 오류가 발생했습니다. 파일 등록을 마칩니다.");
-            return;
+            throw new IllegalArgumentException("파일 처리 중 오류가 발생했습니다. 파일 등록을 마칩니다.");
         }
     }
 
@@ -347,7 +322,7 @@ public class NewLibMS
     public <E extends Element> E createElement(String[] columns, Class<E> type)
     {
         int expectedColumns = (type == Borrower.class) ? 2 : 3;
-        
+
         if(columns.length != expectedColumns){
             throw new IllegalArgumentException("데이터 형식오류기 발생했습니다.");
         }
@@ -359,7 +334,7 @@ public class NewLibMS
                 throw new IllegalArgumentException("빈 데이터가 존재합니다.");
             }
         }
-        
+
         if(type == Borrower.class){
             return (E) new Borrower(columns[0], columns[1]);
         }
@@ -381,7 +356,7 @@ public class NewLibMS
     public int readSelection(int maxValue)
     {
         Scanner scan = new Scanner(System.in);
-        
+
         if(scan.hasNextLine()){
             try{
                 int number = Integer.parseInt(scan.nextLine().trim());
@@ -407,54 +382,44 @@ public class NewLibMS
      * displayBooksForLoan() : bookID 기준으로 오름차순 정렬된 대출 가능한 책을 출력하는 메소드 
      *
      */
-    public void displayBooksForLoan()
+    public ArrayList<Book> displayBooksForLoan()
     {
-        System.out.println("===== 대출가능 책 목록 =====") ; 
+        ArrayList<Book> books = new ArrayList<Book>();
         // Iterator 생성 ! 
         Iterator<Book> iterator = bookDB.getIterator() ; 
-        int displayCount = 0 ; 
+        
         while(iterator.hasNext()){
             Book book = iterator.next() ; 
 
             if (book.isOnLoan() == false){     // 책이 대출 가능한 경우 
-                book.display() ;      
-                displayCount ++ ; 
+                books.add(book) ;      
+                 
             }
         }     
 
-        if (displayCount== 0){
-            System.out.println("대출 가능한 책이 존재하지 않습니다") ; 
-        }
-        if(displayCount>0) {
-            System.out.println("대출 가능한 책에 대한 모든 출력을 완료했습니다.") ; 
-        }
+        return books;
     }
 
     /**
      * displayBooksOnLoan() : bookID 기준으로 오름차순 정렬된 대출중인 책을 출력하는 메소드 
      *
      */
-    public void displayBooksOnLoan()
+    public ArrayList<Book> displayBooksOnLoan()
     {
-        System.out.println("=====대출중인 책 목록=====") ; 
+        ArrayList<Book> books = new ArrayList<Book>();
         // Iterator 생성 ! 
         Iterator<Book> iterator = bookDB.getIterator() ; 
-        int displayCount = 0 ; 
+        
         while(iterator.hasNext()){
             Book book = iterator.next() ; 
 
-            if (book.isOnLoan() == true){     // 책이 대출중인 경우 
-                book.display() ;      
-                displayCount ++ ; 
+            if (book.isOnLoan() == true){     // 책이 대출 가능한 경우 
+                books.add(book) ;      
+                 
             }
         }     
 
-        if (displayCount== 0){
-            System.out.println("대출중인 책이 존재하지 않습니다") ; 
-        }
-        if(displayCount>0) {
-            System.out.println("대출중인 책에 대한 모든 출력을 완료했습니다.") ; 
-        }    
+        return books;
     }
 
 }

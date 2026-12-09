@@ -121,4 +121,25 @@ public class Borrower extends Element implements Comparable<Borrower>
     {
         return this.borrowerID.compareTo(borrower.getID());
     }
+
+    /**
+     * getName() - 이용자(borrower)의 이름(name)을 반환하는 메소드
+     *
+     * @return    이용자의 이름
+     */
+    public String getName()
+    {
+        return name;
+    }
+    
+    /**
+     * getLoanCount() - 이용자(borrower)의 대출 권수를 반환하는 메소드
+     *
+     * @return    이용자의 대출 권수
+     */
+    public int getLoanCount()
+    {
+        return loanData.size();
+    }
+
 }

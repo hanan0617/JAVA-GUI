@@ -32,9 +32,9 @@ public class Book extends Element implements Comparable<Book>
      *
      * @param  대출객체
      */
-    public void attachLoan(Loan loanData)
+    public void attachLoan(Loan loan)
     {
-        this.loanData = loanData; 
+        this.loanData = loan; 
     }
 
     /**
@@ -102,6 +102,28 @@ public class Book extends Element implements Comparable<Book>
     public String toString()
     {
         return "책 제목: "+title + ", 저자: " + author + ", ISBN : " + bookID;
+    }
+
+    /**
+     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     *
+     * @param  y  메소드의 샘플 파라미터
+     * @return    x 와 y의 합
+     */
+    public String getTitle()
+    {
+        return title;
+    }
+
+    /**
+     * 메소드 예제 - 사용자에 맞게 주석을 바꾸십시오.
+     *
+     * @param  y  메소드의 샘플 파라미터
+     * @return    x 와 y의 합
+     */
+    public String getAuthir()
+    {
+        return author;
     }
 
     /**
