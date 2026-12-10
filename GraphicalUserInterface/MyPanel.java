@@ -4,6 +4,7 @@ import TeamProject.NewLibMS;
 import javax.swing.*;
 import java.awt.event.*;
 import java.awt.*;
+import java.io.File;
 
 /**
  * MyPanel 클래스의 설명을 작성하세요.
@@ -21,6 +22,29 @@ public class MyPanel extends JPanel
     JTextField bookAuthorField;
     JTextField bookIdField;
     JButton bookButton;
+    
+    // 파일 - 도서 등록 
+    JPanel registerByFileBook ; 
+    CardLayout cards2 ; 
+    JRadioButton bookKeyboardRadioButton ; 
+    JRadioButton bookFileRadioButton ; 
+
+    JTextField bookForderField ;
+    JButton bookForderCheck ; 
+    JList<File> bookFileList ; 
+    JButton bookRegisterButton;
+    
+    // 파일 - 이용자 등록 
+    JPanel registerByFileBorrower ; 
+    CardLayout cards3 ; 
+    JRadioButton borrowerKeyboardRadioButton ; 
+    JRadioButton borrowerFileRadioButton ; 
+
+    JTextField borrowerForderField ;
+    JButton borrowerForderCheck ; 
+    JList<File> borrowerFileList ; 
+    JButton borrowerRegisterButton;
+    
 
     JTextField borrowerNameField;
     JTextField borrowerIdField;
@@ -40,6 +64,8 @@ public class MyPanel extends JPanel
 
     JPanel resultPanel;
     JTextArea resultArea;
+    
+    
 
     /**
      * MyPanel 클래스의 객체 생성자
@@ -92,6 +118,8 @@ public class MyPanel extends JPanel
         borrowerForm.add(new JLabel());    
         borrowerForm.add(borrowerButton);
 
+        
+        
         JPanel borrowerCard = new JPanel(new BorderLayout());
         borrowerCard.add(borrowerForm, BorderLayout.NORTH);
         cardPanel.add(borrowerCard, "이용자 등록");
@@ -131,6 +159,8 @@ public class MyPanel extends JPanel
         group.add(availableRadio);
         group.add(onLoanRadio);
         refreshButton = new JButton("새로고침");
+        
+        
 
         JPanel optionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         optionPanel.add(availableRadio);
