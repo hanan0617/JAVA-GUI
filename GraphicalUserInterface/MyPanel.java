@@ -4,14 +4,12 @@ import TeamProject.NewLibMS;
 import javax.swing.*;
 import java.awt.event.*;
 import java.awt.*;
-import java.io.File;
-import javax.swing.JPanel;
-
+import java.io.*;
 /**
- * MyPanel 클래스의 설명을 작성하세요.
+ * MyPanel 도서관관리 시스템을 GUI로 구현하기 위해 사용하는 Panel 클래스
  *
- * @author (작성자 이름)
- * @version (버전 번호 또는 작성한 날짜)
+ * @author (2022320001 이승건, 2025320018 진시원, 2025957072 강서윤)
+ * @version (2026.12.10)
  */
 public class MyPanel extends JPanel
 {
@@ -90,7 +88,7 @@ public class MyPanel extends JPanel
         //방식 선택
         bookRegisterCards = new CardLayout();
         bookRegisterPanel = new JPanel(bookRegisterCards);
-        
+
         bookBasicRadio = new JRadioButton("기본", true); 
         bookFileRadio = new JRadioButton("파일로 등록");
 
@@ -156,21 +154,70 @@ public class MyPanel extends JPanel
 
         cardPanel.add(bookCard, "도서 등록");
 
+        /// 방식 선택
+        borrowerBasicRadio = new JRadioButton("기본", true);
+        borrowerFileRadio = new JRadioButton("파일로 등록");
+
+        ButtonGroup borrowerGroup = new ButtonGroup();
+        borrowerGroup.add(borrowerBasicRadio);
+        borrowerGroup.add(borrowerFileRadio);
+
+        JPanel borrowerOptionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+        borrowerOptionPanel.add(borrowerBasicRadio);
+        borrowerOptionPanel.add(borrowerFileRadio);
+
+        // 기존 이용자 등록
         borrowerNameField = new JTextField();
         borrowerIdField = new JTextField();
         borrowerButton = new JButton("등록");
 
-        
         JPanel borrowerForm = new JPanel(new GridLayout(3, 2, 6, 6));
         borrowerForm.add(new JLabel("이름"));
         borrowerForm.add(borrowerNameField);
         borrowerForm.add(new JLabel("학번"));
         borrowerForm.add(borrowerIdField);
-        borrowerForm.add(new JLabel());    
+        borrowerForm.add(new JLabel());
         borrowerForm.add(borrowerButton);
 
-        JPanel borrowerCard = new JPanel(new BorderLayout());
-        borrowerCard.add(borrowerForm, BorderLayout.NORTH);
+        JPanel borrowerBasicCard = new JPanel(new BorderLayout());
+        borrowerBasicCard.add(borrowerForm, BorderLayout.NORTH);
+
+        // 이용자 파일로 등록하는 기능
+        borrowerFolderField = new JTextField();
+        borrowerSearchButton = new JButton("조회");
+        borrowerFileList = new JList<File>();
+        borrowerFileButton = new JButton("파일 등록");
+
+        borrowerFileList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        borrowerFileList.setVisibleRowCount(3);
+
+        // 이용자 폴더 경로 입력
+        JPanel borrowerFolderPanel = new JPanel(new BorderLayout(6, 6));
+
+        borrowerFolderPanel.add(new JLabel("폴더 경로"), BorderLayout.WEST);
+        borrowerFolderPanel.add(borrowerFolderField, BorderLayout.CENTER);
+        borrowerFolderPanel.add(borrowerSearchButton, BorderLayout.EAST);
+
+        // 이용자 파일 선택 및 등록
+        JPanel borrowerFileForm = new JPanel(new BorderLayout(6, 6));
+
+        borrowerFileForm.add(borrowerFolderPanel, BorderLayout.NORTH);
+        borrowerFileForm.add(new JScrollPane(borrowerFileList), BorderLayout.CENTER);
+        borrowerFileForm.add(borrowerFileButton, BorderLayout.SOUTH);
+
+        // 화면 설정
+        borrowerRegisterCards = new CardLayout();
+        borrowerRegisterPanel = new JPanel(borrowerRegisterCards);
+
+        borrowerRegisterPanel.add(borrowerBasicCard, "기본");
+        borrowerRegisterPanel.add(borrowerFileForm, "파일");
+
+        JPanel borrowerCard = new JPanel(new BorderLayout(0, 6));
+
+        borrowerCard.add(borrowerOptionPanel, BorderLayout.NORTH);
+        borrowerCard.add(borrowerRegisterPanel, BorderLayout.CENTER);
+
         cardPanel.add(borrowerCard, "이용자 등록");
 
         loanBorrowerIdField = new JTextField();
@@ -244,13 +291,19 @@ public class MyPanel extends JPanel
         menu.addItemListener(listener);
 
         bookButton.addActionListener(listener);
-        
+
         bookBasicRadio.addItemListener(listener);
         bookFileRadio.addItemListener(listener);
         bookSearchButton.addActionListener(listener);
         bookFileButton.addActionListener(listener);
 
         borrowerButton.addActionListener(listener);
+
+        borrowerBasicRadio.addItemListener(listener);
+        borrowerFileRadio.addItemListener(listener);
+        borrowerSearchButton.addActionListener(listener);
+        borrowerFileButton.addActionListener(listener);
+
         loanButton.addActionListener(listener);
         returnButton.addActionListener(listener);
         availableRadio.addActionListener(listener);

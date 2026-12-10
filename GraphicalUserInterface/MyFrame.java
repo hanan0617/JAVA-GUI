@@ -4,10 +4,10 @@ import java.awt.BorderLayout;
 import TeamProject.NewLibMS;
 
 /**
- * MyFrame 클래스의 설명을 작성하세요.
+ * MyFrame 도서관관리 시스템을 GUI로 구현하기 위해 사용하는 Frame 클래스
  *
- * @author (작성자 이름)
- * @version (버전 번호 또는 작성한 날짜)
+ * @author (2022320001 이승건, 2025320018 진시원)
+ * @version (2026.12.10)
  */
 public class MyFrame extends JFrame
 {
