@@ -3,6 +3,7 @@ import TeamProject.NewLibMS;
 import TeamProject.DB_Elements.*;
 import java.awt.event.*;
 import java.util.*;
+import java.io.*;
 
 /**
  * MyListener 클래스의 설명을 작성하세요.
@@ -23,21 +24,54 @@ public class MyListener implements ItemListener, ActionListener
         this.library = library;
         this.panel = panel;
     }
-    
+
     public void itemStateChanged(ItemEvent e)
     {
         if (e.getStateChange() == ItemEvent.SELECTED) {
-            String selected = (String) e.getItem();
-            panel.cards.show(panel.cardPanel, selected);
-            panel.statusLabel.setText("선택한 기능 : " + selected);
-            panel.resultArea.setText("");  
 
-            if (selected.equals("도서 목록")) {
-                panel.refreshButton.doClick();
+            Object source = e.getSource();
+
+            // 도서 기본 등록
+            if (source == panel.bookBasicRadio) {
+                panel.bookRegisterCards.show(
+                    panel.bookRegisterPanel, "기본"
+                );
+            }
+
+            // 도서 파일 등록
+            else if (source == panel.bookFileRadio) {
+                panel.bookRegisterCards.show(
+                    panel.bookRegisterPanel, "파일"
+                );
+            }
+
+            // 이용자 기본 등록
+            else if (source == panel.borrowerBasicRadio) {
+                panel.borrowerRegisterCards.show(
+                    panel.borrowerRegisterPanel, "기본"
+                );
+            }
+
+            // 이용자 파일 등록
+            else if (source == panel.borrowerFileRadio) {
+                panel.borrowerRegisterCards.show(
+                    panel.borrowerRegisterPanel, "파일"
+                );
+            }
+
+            if (e.getStateChange() == ItemEvent.SELECTED) {
+                String selected = (String) e.getItem();
+                panel.cards.show(panel.cardPanel, selected);
+                panel.statusLabel.setText("선택한 기능 : " + selected);
+                panel.resultArea.setText("");  
+
+                if (selected.equals("도서 목록")) {
+                    panel.refreshButton.doClick();
+                }
             }
         }
     }
-    
+
     public void actionPerformed(ActionEvent e)
     {
         Object source = e.getSource();
@@ -49,6 +83,37 @@ public class MyListener implements ItemListener, ActionListener
                 panel.bookTitleField.setText("");
                 panel.bookAuthorField.setText("");
                 panel.bookIdField.setText("");
+            }
+            else if (source == panel.bookSearchButton) {
+
+                File folder = new File(panel.bookFolderField.getText());
+
+                File[] files = folder.listFiles();
+
+                if (files == null || files.length == 0) {
+                    panel.bookFileList.setListData(new File[0]);
+                    panel.resultArea.setText("파일이 없거나 잘못된 경로입니다.");
+                }
+                else {
+                    panel.bookFileList.setListData(files);
+                    panel.resultArea.setText("파일 조회가 완료되었습니다.");
+                }
+            }
+            else if (source == panel.bookFileButton) {
+
+                File file = panel.bookFileList.getSelectedValue();
+
+                if (file == null) {
+                    panel.resultArea.setText("파일을 선택해주세요.");
+                }
+                else if (!file.getName().equals("Book.txt")) {
+                    panel.resultArea.setText("Book.txt 파일을 선택해주세요.");
+                }
+                else {
+                    String result = library.registerByFile(file.getPath());
+
+                    panel.resultArea.setText(result);
+                }
             }
             else if (source == panel.borrowerButton) {
                 Borrower borrower = library.registerBorrower(panel.borrowerNameField.getText(), panel.borrowerIdField.getText());
@@ -69,7 +134,7 @@ public class MyListener implements ItemListener, ActionListener
             }
             else if (source == panel.availableRadio || source == panel.onLoanRadio || source == panel.refreshButton) {
                 ArrayList<Book> books;
-                
+
                 if (panel.availableRadio.isSelected()) {
                     books = library.displayBooksForLoan();
                 } else {
@@ -98,6 +163,5 @@ public class MyListener implements ItemListener, ActionListener
             panel.resultArea.setText("[오류]\n" + ex.getMessage());
         }
     }
-    
-    
+
 }

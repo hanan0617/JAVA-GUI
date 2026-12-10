@@ -5,6 +5,7 @@ import javax.swing.*;
 import java.awt.event.*;
 import java.awt.*;
 import java.io.File;
+import javax.swing.JPanel;
 
 /**
  * MyPanel 클래스의 설명을 작성하세요.
@@ -22,33 +23,34 @@ public class MyPanel extends JPanel
     JTextField bookAuthorField;
     JTextField bookIdField;
     JButton bookButton;
-    
+
     // 파일 - 도서 등록 
-    JPanel registerByFileBook ; 
-    CardLayout cards2 ; 
-    JRadioButton bookKeyboardRadioButton ; 
-    JRadioButton bookFileRadioButton ; 
+    JRadioButton bookBasicRadio ; 
+    JRadioButton bookFileRadio ; 
 
-    JTextField bookForderField ;
-    JButton bookForderCheck ; 
+    JPanel bookRegisterPanel ; 
+    CardLayout bookRegisterCards ; 
+
+    JTextField bookFolderField ;
+    JButton bookSearchButton ; 
     JList<File> bookFileList ; 
-    JButton bookRegisterButton;
-    
-    // 파일 - 이용자 등록 
-    JPanel registerByFileBorrower ; 
-    CardLayout cards3 ; 
-    JRadioButton borrowerKeyboardRadioButton ; 
-    JRadioButton borrowerFileRadioButton ; 
-
-    JTextField borrowerForderField ;
-    JButton borrowerForderCheck ; 
-    JList<File> borrowerFileList ; 
-    JButton borrowerRegisterButton;
-    
+    JButton bookFileButton;
 
     JTextField borrowerNameField;
     JTextField borrowerIdField;
     JButton borrowerButton;
+
+    // 파일 - 이용자 등록 
+    JRadioButton borrowerBasicRadio;
+    JRadioButton borrowerFileRadio;
+
+    CardLayout borrowerRegisterCards;
+    JPanel borrowerRegisterPanel;
+
+    JTextField borrowerFolderField;
+    JButton borrowerSearchButton;
+    JList<File> borrowerFileList;
+    JButton borrowerFileButton;
 
     JTextField loanBorrowerIdField;
     JTextField loanBookIdField;
@@ -64,8 +66,6 @@ public class MyPanel extends JPanel
 
     JPanel resultPanel;
     JTextArea resultArea;
-    
-    
 
     /**
      * MyPanel 클래스의 객체 생성자
@@ -87,6 +87,23 @@ public class MyPanel extends JPanel
         cards = new CardLayout();
         cardPanel = new JPanel(cards);
 
+        //방식 선택
+        bookRegisterCards = new CardLayout();
+        bookRegisterPanel = new JPanel(bookRegisterCards);
+        
+        bookBasicRadio = new JRadioButton("기본", true); 
+        bookFileRadio = new JRadioButton("파일로 등록");
+
+        ButtonGroup bookGroup = new ButtonGroup();
+        bookGroup.add(bookBasicRadio);
+        bookGroup.add(bookFileRadio);
+
+        JPanel bookOptionPanel = new  JPanel(new FlowLayout(FlowLayout.LEFT));
+
+        bookOptionPanel.add(bookBasicRadio);
+        bookOptionPanel.add(bookFileRadio);
+
+        //기존 책 등록
         bookTitleField = new JTextField();
         bookAuthorField = new JTextField();
         bookIdField = new JTextField();
@@ -102,14 +119,48 @@ public class MyPanel extends JPanel
         bookForm.add(new JLabel());            
         bookForm.add(bookButton);
 
-        JPanel bookCard = new JPanel(new BorderLayout());
-        bookCard.add(bookForm, BorderLayout.NORTH);
+        JPanel bookBasicCard = new JPanel(new BorderLayout());
+        bookBasicCard.add(bookForm, BorderLayout.NORTH);
+
+        // 파일등록
+        bookFolderField = new JTextField();
+        bookSearchButton = new JButton("조회");
+        bookFileList = new JList<File>();
+        bookFileButton = new JButton("파일 등록");
+
+        bookFileList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        bookFileList.setVisibleRowCount(3);
+
+        //파일경로 입력
+        JPanel bookFolderPanel  = new JPanel(new BorderLayout(6,6));
+
+        bookFolderPanel.add(new JLabel("폴더 경로"), BorderLayout.WEST);
+        bookFolderPanel.add(bookFolderField, BorderLayout.CENTER);
+        bookFolderPanel.add(bookSearchButton, BorderLayout.EAST);
+
+        //파일 선택 및 등록
+        JPanel bookFileForm = new JPanel(new BorderLayout(6,6));
+
+        bookFileForm.add(bookFolderPanel, BorderLayout.NORTH);
+        bookFileForm.add(new JScrollPane(bookFileList), BorderLayout.CENTER);
+        bookFileForm.add(bookFileButton, BorderLayout.SOUTH);
+
+        // 화면 구성
+        bookRegisterPanel.add(bookBasicCard, "기본");
+        bookRegisterPanel.add(bookFileForm, "파일");
+
+        JPanel bookCard = new JPanel(new BorderLayout(0, 6));
+
+        bookCard.add(bookOptionPanel, BorderLayout.NORTH);
+        bookCard.add(bookRegisterPanel, BorderLayout.CENTER);
+
         cardPanel.add(bookCard, "도서 등록");
 
         borrowerNameField = new JTextField();
         borrowerIdField = new JTextField();
         borrowerButton = new JButton("등록");
 
+        
         JPanel borrowerForm = new JPanel(new GridLayout(3, 2, 6, 6));
         borrowerForm.add(new JLabel("이름"));
         borrowerForm.add(borrowerNameField);
@@ -118,8 +169,6 @@ public class MyPanel extends JPanel
         borrowerForm.add(new JLabel());    
         borrowerForm.add(borrowerButton);
 
-        
-        
         JPanel borrowerCard = new JPanel(new BorderLayout());
         borrowerCard.add(borrowerForm, BorderLayout.NORTH);
         cardPanel.add(borrowerCard, "이용자 등록");
@@ -159,8 +208,6 @@ public class MyPanel extends JPanel
         group.add(availableRadio);
         group.add(onLoanRadio);
         refreshButton = new JButton("새로고침");
-        
-        
 
         JPanel optionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         optionPanel.add(availableRadio);
@@ -195,7 +242,14 @@ public class MyPanel extends JPanel
         MyListener listener = new MyListener(library, this);
 
         menu.addItemListener(listener);
+
         bookButton.addActionListener(listener);
+        
+        bookBasicRadio.addItemListener(listener);
+        bookFileRadio.addItemListener(listener);
+        bookSearchButton.addActionListener(listener);
+        bookFileButton.addActionListener(listener);
+
         borrowerButton.addActionListener(listener);
         loanButton.addActionListener(listener);
         returnButton.addActionListener(listener);
