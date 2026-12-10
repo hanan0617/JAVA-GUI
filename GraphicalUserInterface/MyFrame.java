@@ -13,6 +13,8 @@ public class MyFrame extends JFrame
 {
     /**
      * MyFrame 클래스의 객체 생성자
+     * 
+     * @param  도서관관리 시스템
      */
     public MyFrame(NewLibMS library)
     {
