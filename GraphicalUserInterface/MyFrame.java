@@ -17,10 +17,10 @@ public class MyFrame extends JFrame
     public MyFrame(NewLibMS library)
     {
         this.setTitle("NewLibMS");
-        this.setSize(500,200);
+        this.setSize(600,400);
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         
-        setLayout(new BorderLayout());
+        this.setLayout(new BorderLayout());
         
         MyPanel libraryPanel = new MyPanel(library);
 
