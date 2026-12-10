@@ -213,26 +213,9 @@ public class NewLibMS
      * @param  폴더의 경로
      * @return 등록완료 메시지
      */
-    public String registerByFile(String foderPath)
+    public String registerByFile(String filePath)
     {
-        //1
-        File folder = new File(foderPath); //486쪽
-        File[] files = folder.listFiles();
-
-        if(files == null || files.length == 0){
-            return "폴더가 비어있어 파일 등록을 진행할 수 없습니다." ;
-        }
-        //2
-        for(File file : files){
-            System.out.println(file.getName());
-        }
-
-        //3
-        Scanner scan = new Scanner(System.in); 
-        System.out.println("원하는 파일을 입력해주세요");
-        File file =new File(folder, scan.next());
-
-        //4~5
+        File file = new File(filePath);
         try{
             BufferedReader reader = new BufferedReader(new InputStreamReader(
                         new FileInputStream(file.getPath())));
