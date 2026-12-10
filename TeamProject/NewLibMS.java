@@ -254,7 +254,7 @@ public class NewLibMS
                 }
             }
             //6
-            return registerCount + "건의 파일 등록이 성공적으로 완료되었습니다 !!!! ";
+            return "[완료] 파일을 통해 "+registerCount + "건의 요소 등록이 완료되었습니다 !";
         }
         catch(IOException e){
             return "파일 등록 중 오류가 발생했습니다.";
